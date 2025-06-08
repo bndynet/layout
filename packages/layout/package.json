@@ -1,0 +1,60 @@
+{
+  "name": "@bndynet/layout",
+  "version": "0.1.0",
+  "description": "Lightweight, headless, framework-agnostic layout library with grid, flex and absolute engines.",
+  "keywords": [
+    "layout",
+    "grid",
+    "flex",
+    "absolute",
+    "headless",
+    "framework-agnostic",
+    "typescript"
+  ],
+  "license": "MIT",
+  "author": "Bendy Zhang<zb@bndy.net>",
+  "homepage": "https://github.com/bndynet/layout#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/bndynet/layout.git"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "unpkg": "./dist/index.global.js",
+  "jsdelivr": "./dist/index.global.js",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "test": "vitest",
+    "test:run": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "pnpm build"
+  },
+  "dependencies": {
+    "csstype": "^3.2.3"
+  },
+  "devDependencies": {
+    "jsdom": "^29.1.1",
+    "tsup": "^8.5.1",
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.8"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

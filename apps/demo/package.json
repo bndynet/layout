@@ -1,0 +1,19 @@
+{
+  "name": "@bndynet/layout-demo",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Live demo for @bndynet/layout built with @bndynet/vue-site",
+  "scripts": {
+    "dev": "vue-site dev",
+    "build": "vue-site build --base=/layout/",
+    "preview": "vue-site preview"
+  },
+  "dependencies": {
+    "@bndynet/layout": "workspace:*",
+    "@bndynet/vue-site": "^1.0.4"
+  },
+  "devDependencies": {
+    "vue": "^3.5.0"
+  }
+}

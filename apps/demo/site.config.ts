@@ -14,6 +14,7 @@ export default defineConfig({
     },
     { label: 'Nested', icon: 'layers', page: () => import('./pages/nested.vue') },
     { label: 'Headless', icon: 'code', page: () => import('./pages/headless.vue') },
+    { label: 'Designer', icon: 'pencil-ruler', page: () => import('./pages/designer.vue') },
   ],
   env: {
     watchPackages: [

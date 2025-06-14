@@ -10,7 +10,7 @@
     "preview": "vue-site preview"
   },
   "dependencies": {
-    "@bndynet/layout": "workspace:*",
+    "@bndynet/layout": "*",
     "@bndynet/vue-site": "^1.0.4"
   },
   "devDependencies": {

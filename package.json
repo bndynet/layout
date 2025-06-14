@@ -1,25 +1,23 @@
 {
   "name": "layout-monorepo",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "description": "Monorepo for @bndynet/layout and its demo site",
-  "packageManager": "pnpm@10.17.1",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
   "scripts": {
-    "start": "pnpm run dev:demo",
-    "build": "pnpm -C packages/layout build && pnpm run build:demo",
-    "test": "pnpm -C packages/layout test",
-    "test:run": "pnpm -C packages/layout test:run",
-    "typecheck": "pnpm -C packages/layout typecheck",
-    "dev:demo": "pnpm -C apps/demo dev",
-    "build:demo": "pnpm -C apps/demo build"
+    "start": "npm run dev:demo",
+    "build": "npm run build -w packages/layout && npm run build:demo",
+    "test": "npm run test -w packages/layout",
+    "test:run": "npm run test:run -w packages/layout",
+    "typecheck": "npm run typecheck -w packages/layout",
+    "dev:demo": "npm run dev -w apps/demo",
+    "build:demo": "npm run build -w apps/demo"
   },
   "license": "MIT",
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "esbuild"
-    ],
-    "overrides": {
-      "vue": "3.5.18"
-    }
+  "overrides": {
+    "vue": "3.5.18"
   }
 }

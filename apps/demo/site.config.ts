@@ -3,7 +3,7 @@ import { defineConfig } from '@bndynet/vue-site';
 export default defineConfig({
   title: 'Layout',
   nav: [
-    { label: 'Home', icon: 'home', page: () => import('./README.md?raw') },
+    { label: 'Home', icon: 'home', page: () => import('../../README.md?raw') },
     { label: 'Grid', icon: 'layout-grid', page: () => import('./pages/grid.vue') },
     { label: 'Flex', icon: 'columns-3', page: () => import('./pages/flex.vue') },
     { label: 'Absolute', icon: 'move', page: () => import('./pages/absolute.vue') },

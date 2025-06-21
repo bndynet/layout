@@ -14,7 +14,8 @@
     "test:run": "npm run test:run -w packages/layout",
     "typecheck": "npm run typecheck -w packages/layout",
     "dev:demo": "npm run dev -w apps/demo",
-    "build:demo": "npm run build -w apps/demo"
+    "build:demo": "npm run build -w apps/demo",
+    "version:packages": "for d in packages/*; do npm version ${BUMP:-patch} -w \"$d\" --no-git-tag-version; done; npm version ${BUMP:-patch} --no-git-tag-version --allow-same-version"
   },
   "license": "MIT",
   "overrides": {

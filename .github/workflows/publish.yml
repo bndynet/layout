@@ -1,0 +1,39 @@
+name: Publish+Deploy
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      publish_enabled:
+        description: 'Whether to publish to npm'
+        required: false
+        default: false
+        type: boolean
+      publish-version:
+        description: 'Version bump type'
+        required: false
+        default: none
+        type: choice
+        options:
+          - none
+          - major
+          - minor
+          - patch
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  publish:
+    uses: bndynet/gh.flows/.github/workflows/npm.yml@main
+    with:
+      publish-enabled: ${{ github.event_name == 'release' || inputs.publish_enabled }} 
+      publish-version: ${{ inputs['publish-version'] }}
+      publish-version-command: 'npm run version:packages'         # bump packages/* (and root) using $BUMP
+      publish-command: 'npm publish -w packages/layout --tag latest --provenance'  # publish the actual library, not the private root
+      publish-auth-method: 'token'                                # default: token (or oidc)                         
+      deploy-folder: 'apps/demo/demo-dist'
+    secrets:
+      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}                          # when publish-enabled=true and publish-auth-method=token

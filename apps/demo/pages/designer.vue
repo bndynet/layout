@@ -10,8 +10,9 @@ import type {
   LayoutItem,
   LayoutType,
 } from '@bndynet/layout';
-import { computed, reactive, ref } from 'vue';
+import { computed, reactive, ref, watch } from 'vue';
 import DesignerCanvas from '../components/designer/DesignerCanvas.vue';
+import DesignerPreview from '../components/designer/DesignerPreview.vue';
 
 // ─── reactive state ───────────────────────────────────────────────────────────
 
@@ -20,6 +21,11 @@ const selectedId = ref<string | null>(null);
 const showJson = ref(false);
 const copied = ref(false);
 let itemSeq = ref(2);
+
+// preview modal
+const showPreview = ref(false);
+const previewJson = ref('');
+const previewSynced = ref(true);
 
 // grid
 const gridConfig = reactive({ cols: 12, rowHeight: 40, gap: 8, padding: 8 });
@@ -193,6 +199,27 @@ async function copyJson() {
     /* ignore */
   }
 }
+
+function openPreview() {
+  previewJson.value = jsonOutput.value;
+  previewSynced.value = true;
+  showPreview.value = true;
+}
+
+function onPreviewInput(e: Event) {
+  previewJson.value = (e.target as HTMLTextAreaElement).value;
+  previewSynced.value = previewJson.value === jsonOutput.value;
+}
+
+function resyncPreview() {
+  previewJson.value = jsonOutput.value;
+  previewSynced.value = true;
+}
+
+// Keep the preview in step with the designer while it is mirroring the design.
+watch(jsonOutput, (next) => {
+  if (showPreview.value && previewSynced.value) previewJson.value = next;
+});
 </script>
 
 <template>
@@ -289,6 +316,11 @@ async function copyJson() {
       <!-- Generate button -->
       <button class="btn-generate" @click="showJson = !showJson">
         {{ showJson ? 'Hide' : '⚡ Generate' }} Metadata
+      </button>
+
+      <!-- Preview button -->
+      <button class="btn-preview" @click="openPreview">
+        ▶ Preview
       </button>
     </div>
 
@@ -519,6 +551,47 @@ async function copyJson() {
       </div>
       <pre class="json-code">{{ jsonOutput }}</pre>
     </div>
+
+    <!-- ── Preview modal ───────────────────────────────────────────────────── -->
+    <div v-if="showPreview" class="preview-overlay" @click.self="showPreview = false">
+      <div class="preview-modal">
+        <div class="preview-modal-header">
+          <span class="preview-modal-title">Preview from Metadata</span>
+          <div class="preview-modal-actions">
+            <span class="preview-status" :class="{ edited: !previewSynced }">
+              {{ previewSynced ? 'In sync with designer' : 'Custom metadata' }}
+            </span>
+            <button
+              v-if="!previewSynced"
+              class="btn-resync"
+              @click="resyncPreview"
+            >
+              ⟳ Reset to designer
+            </button>
+            <button class="btn-close" @click="showPreview = false">✕</button>
+          </div>
+        </div>
+
+        <div class="preview-modal-body">
+          <!-- Metadata input -->
+          <div class="preview-input">
+            <span class="preview-input-label">Metadata (paste &amp; edit to verify)</span>
+            <textarea
+              class="preview-textarea"
+              spellcheck="false"
+              :value="previewJson"
+              @input="onPreviewInput"
+            ></textarea>
+          </div>
+
+          <!-- Rendered output -->
+          <div class="preview-output">
+            <span class="preview-input-label">Rendered output</span>
+            <DesignerPreview :json="previewJson" />
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -635,6 +708,24 @@ async function copyJson() {
 
 .btn-generate:hover {
   background: #4f46e5;
+}
+
+.btn-preview {
+  padding: 6px 14px;
+  border: 1px solid #6366f1;
+  border-radius: 8px;
+  background: transparent;
+  color: #6366f1;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+  white-space: nowrap;
+}
+
+.btn-preview:hover {
+  background: #6366f1;
+  color: #fff;
 }
 
 /* ── body ───────────────────────────────────────────────────────────────────── */
@@ -886,6 +977,136 @@ async function copyJson() {
   color: var(--color-text, #18181b);
   flex: 1;
 }
+
+/* ── preview modal ──────────────────────────────────────────────────────────── */
+.preview-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+  background: rgba(0, 0, 0, 0.5);
+  box-sizing: border-box;
+}
+
+.preview-modal {
+  display: flex;
+  flex-direction: column;
+  width: min(1100px, 100%);
+  height: min(720px, 100%);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--color-bg, #fff);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.35);
+}
+
+.preview-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--color-border, #d4d4d8);
+  flex-shrink: 0;
+}
+
+.preview-modal-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--color-text, #18181b);
+}
+
+.preview-modal-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.preview-status {
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 20px;
+  background: rgba(34, 197, 94, 0.14);
+  color: #16a34a;
+}
+
+.preview-status.edited {
+  background: rgba(245, 158, 11, 0.16);
+  color: #d97706;
+}
+
+.btn-resync {
+  padding: 4px 10px;
+  border: 1px solid var(--color-border, #d4d4d8);
+  border-radius: 6px;
+  background: transparent;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--color-text, #18181b);
+  transition: background 0.12s;
+}
+
+.btn-resync:hover {
+  background: var(--color-bg-soft, rgba(127, 127, 127, 0.1));
+}
+
+.preview-modal-body {
+  display: grid;
+  grid-template-columns: 380px 1fr;
+  flex: 1;
+  min-height: 0;
+}
+
+.preview-input,
+.preview-output {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+
+.preview-input {
+  border-right: 1px solid var(--color-border, #d4d4d8);
+}
+
+.preview-input-label {
+  padding: 8px 14px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-2, #71717a);
+  border-bottom: 1px solid var(--color-border, #d4d4d8);
+  flex-shrink: 0;
+}
+
+.preview-textarea {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border: none;
+  outline: none;
+  resize: none;
+  font-size: 0.78rem;
+  line-height: 1.6;
+  font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', ui-monospace, monospace;
+  background: var(--color-bg-soft, rgba(127, 127, 127, 0.04));
+  color: var(--color-text, #18181b);
+  tab-size: 2;
+}
+
+.preview-output {
+  min-height: 0;
+}
+
+.preview-output > .preview-pane {
+  flex: 1;
+}
 </style>
 
 <!-- Override the vue-site content container when the designer is active -->
@@ -895,6 +1116,18 @@ async function copyJson() {
   padding: 0 !important;
   margin: 0 !important;
   height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/*
+ * vue-site wraps the routed page in a `.page-view` element between
+ * `.site-content-inner` and the designer. Without stretching it, the height
+ * chain breaks and `.designer` (and its `.body`) collapse to content height.
+ */
+.site-content-inner:has(.designer) > .page-view {
+  flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
 }
